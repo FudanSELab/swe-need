@@ -1,0 +1,193 @@
+{
+ "feature": "A reusable parser that reads tokens one by one from a streaming lexer backed by an internal ring buffer.",
+ "entry": "parser/parser.go::Parse",
+ "steps": [
+  {
+   "id": "S1",
+   "title": "Ring buffer core",
+   "units": [
+    "U004",
+    "U005",
+    "U006",
+    "U007"
+   ],
+   "depends_on": [],
+   "entry": "internal/ring/ring.go::New",
+   "requirements": [
+    {
+     "id": "S1.R1",
+     "text": "A new ring is empty and holds no memory yet.",
+     "basis": "statement: A new ring must be empty: its `Len` and `Cap` are 0"
+    },
+    {
+     "id": "S1.R2",
+     "text": "New rejects a chunk size below one by panicking.",
+     "basis": "statement: `New` must panic when the chunk size is below one"
+    },
+    {
+     "id": "S1.R3",
+     "text": "Reset keeps an empty ring empty.",
+     "basis": "statement: `Reset` must empty a ring"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Ring queue operations",
+   "units": [
+    "U008",
+    "U009",
+    "U010",
+    "U011"
+   ],
+   "depends_on": [
+    "S1"
+   ],
+   "entry": "internal/ring/ring.go::Ring.Enqueue",
+   "requirements": [
+    {
+     "id": "S2.R1",
+     "text": "Dequeue returns values oldest first and reports false on an empty ring.",
+     "basis": "statement: `Dequeue` must remove and return the oldest value"
+    },
+    {
+     "id": "S2.R2",
+     "text": "The capacity grows by whole chunks.",
+     "basis": "statement: `Enqueue` must grow the capacity by the chunk size when the ring is full"
+    },
+    {
+     "id": "S2.R3",
+     "text": "Nth peeks at the n-th oldest value without changing the ring.",
+     "basis": "statement: `Nth` must return the n-th oldest value (zero-based) without changing the ring"
+    },
+    {
+     "id": "S2.R4",
+     "text": "Mixed enqueue and dequeue calls behave like a first-in-first-out queue.",
+     "basis": "domain: a ring buffer is a bounded FIFO queue"
+    },
+    {
+     "id": "S2.R5",
+     "text": "Reset empties a filled ring and keeps its capacity.",
+     "basis": "statement: `Reset` must empty a ring and keep its capacity"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Streaming lexer",
+   "units": [
+    "U001",
+    "U002",
+    "U003",
+    "U012",
+    "U013",
+    "U014",
+    "U015",
+    "U016",
+    "U017",
+    "U018",
+    "U019",
+    "U020",
+    "U021",
+    "U022",
+    "U023",
+    "U024",
+    "U025",
+    "U026",
+    "U027",
+    "U028",
+    "U029",
+    "U030"
+   ],
+   "depends_on": [
+    "S1",
+    "S2"
+   ],
+   "entry": "parser/lexer/lexer.go::New",
+   "requirements": [
+    {
+     "id": "S3.R1",
+     "text": "A lexer returns the tokens of its source one at a time, then io.EOF.",
+     "basis": "statement: Its `Next` must return the next token and `io.EOF` after the last one"
+    },
+    {
+     "id": "S3.R2",
+     "text": "The streamed tokens equal the tokens of Lex.",
+     "basis": "statement: The tokens streamed by `Next` must equal the tokens `Lex` returns"
+    },
+    {
+     "id": "S3.R3",
+     "text": "A lexing error is returned by Next after the tokens before it.",
+     "basis": "statement: A lexing error must be returned by `Next` after the tokens that precede it"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "Reusable parser",
+   "units": [
+    "U031",
+    "U032",
+    "U033",
+    "U034",
+    "U035",
+    "U036",
+    "U037",
+    "U038",
+    "U039",
+    "U040",
+    "U041",
+    "U042",
+    "U043",
+    "U044",
+    "U045",
+    "U046",
+    "U047",
+    "U048",
+    "U049",
+    "U050",
+    "U051",
+    "U052",
+    "U053",
+    "U054"
+   ],
+   "depends_on": [
+    "S3"
+   ],
+   "entry": "parser/parser.go::Parser.Parse",
+   "requirements": [
+    {
+     "id": "S4.R1",
+     "text": "A zero-value Parser parses like the Parse function.",
+     "basis": "statement: The zero value of `Parser` must be ready for use and must parse like `parser.Parse`"
+    },
+    {
+     "id": "S4.R2",
+     "text": "A Parser reports parse errors like Parse.",
+     "basis": "statement: A `Parser` must report parse errors like `parser.Parse`"
+    }
+   ]
+  }
+ ],
+ "e2e": [
+  {
+   "id": "E2E.R1",
+   "text": "Long expressions stream and parse through the whole flow and evaluate correctly.",
+   "basis": "domain: the flow computes the same results as before"
+  },
+  {
+   "id": "E2E.R2",
+   "text": "A lexing error reads the same through the streaming lexer and the compiler.",
+   "basis": "domain: error messages are the same on every path"
+  }
+ ],
+ "keep": [
+  {
+   "id": "KEEP.R1",
+   "text": "Existing lexing, parsing and evaluation behaviour stays.",
+   "basis": "statement: Existing behaviour must keep working"
+  }
+ ],
+ "free_choices": [],
+ "remainder": []
+}

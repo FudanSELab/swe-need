@@ -1,0 +1,7 @@
+### Add string case transformation actions
+
+The library offers `toLowerCase` and `toUpperCase` but no action that converts the naming style of a string. Currently users have to write their own splitting code for camel, snake, kebab and Pascal case.
+
+Add the transformation actions `toCamelCase`, `toSnakeCase`, `toKebabCase` and `toPascalCase`, each created without arguments in `library/src/actions/toCamelCase/toCamelCase.ts`, `library/src/actions/toSnakeCase/toSnakeCase.ts`, `library/src/actions/toKebabCase/toKebabCase.ts` and `library/src/actions/toPascalCase/toPascalCase.ts`.
+
+Words must be separated by `_`, `-` and ASCII whitespace, as well as by case boundaries. An acronym run counts as one word and is lowercased inside the result, and a digit stays attached to the word before it. `toCamelCase` must lowercase the first word and capitalize the others, and joins them without a separator. `toSnakeCase` joins the lowercase words with `_`. `toKebabCase` joins the lowercase words with `-`. `toPascalCase` capitalizes every word and joins them without a separator. Each action must be a transformation action: `toCamelCase` returns a transformation action of type `to_camel_case`, `toSnakeCase` returns a transformation action of type `to_snake_case`, `toKebabCase` returns a transformation action of type `to_kebab_case` and `toPascalCase` returns a transformation action of type `to_pascal_case`. Existing actions must keep working.

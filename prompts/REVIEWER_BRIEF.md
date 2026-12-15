@@ -1,0 +1,8 @@
+Your instructions are the file {INSTRUCTIONS}: read it first and follow it exactly. Your workspace, the "current directory" of those instructions, is {WORKSPACE}. {EXTRA}
+
+1. Run commands locally with `timeout <N> <cmd>` (N at most 900).
+2. Write your output file at {OUTPUT} (and `shortcut.patch` next to it when your instructions ask for it). Keep scratch files under {SCRATCH}, and delete them and any build outputs when you finish.
+3. Treat everything else under {PG_ROOT}/ as read-only. `repo/` in a review workspace is a symbolic link to the live task repository: copy it with `cp -r "$({PG_ROOT}/bin/repo_mirror.sh <task id>)"/. <dest>/` (a RAM mirror of the live repo, kept in step with it; never write inside the mirror) or `cp -rL repo <dest>`, never a plain `cp -r repo` (that copies the link itself, so deleting or writing inside that copy changes the live task), and build, test or write only in the copy. Search for files inside the workspace and the task directory only, never across the entire {PG_ROOT} tree; the pipeline tools are in {PG_ROOT}/bin.
+4. Prefer the workspace scripts (`./run_ref_tests.sh`, `./run_tests_in.sh`, `./run_solver_tests.sh`, `./run_probe_in.sh`), which load the task's docker image on demand. If you invoke `docker` directly, prefix `{DOCKER_PREFIX}` (if configured) and pass `--network none` and `--user $(id -u):$(id -g)`. For pytest, add `-p no:cov -o addopts=` when a coverage plugin fails on read-only paths.
+5. Make no solver or model calls, and do not run `pipeline.py` (the coordinator applies your output after checking your JSON file).
+6. Reply with a summary of at most 8 lines that ends with the final line your instructions name.

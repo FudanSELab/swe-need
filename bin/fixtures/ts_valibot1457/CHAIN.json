@@ -1,0 +1,136 @@
+{
+ "feature": "Built-in string case transformation actions sharing one word-splitting core.",
+ "entry": "library/src/actions/toCamelCase/toCamelCase.ts::toCamelCase",
+ "steps": [
+  {
+   "id": "S1",
+   "title": "Shared core and toCamelCase",
+   "units": [
+    "U002",
+    "U003",
+    "U010",
+    "U011",
+    "U012"
+   ],
+   "depends_on": [],
+   "entry": "library/src/actions/toCamelCase/toCamelCase.ts::toCamelCase",
+   "requirements": [
+    {
+     "id": "S1.R1",
+     "text": "toCamelCase joins words separated by spaces, tabs, newlines, hyphens and underscores in camel case.",
+     "basis": "statement: Words must be separated by `_`, `-` and ASCII whitespace, as well as by case boundaries"
+    },
+    {
+     "id": "S1.R2",
+     "text": "Acronym runs and digits are normalized as described.",
+     "basis": "statement: An acronym run counts as one word and is lowercased inside the result"
+    },
+    {
+     "id": "S1.R3",
+     "text": "The action is a transformation action named to_camel_case.",
+     "basis": "statement: `toCamelCase` returns a transformation action of type `to_camel_case`"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "toSnakeCase",
+   "units": [
+    "U008",
+    "U009"
+   ],
+   "depends_on": [
+    "S1"
+   ],
+   "entry": "library/src/actions/toSnakeCase/toSnakeCase.ts::toSnakeCase",
+   "requirements": [
+    {
+     "id": "S2.R1",
+     "text": "toSnakeCase joins lowercase words with underscores.",
+     "basis": "statement: `toSnakeCase` joins the lowercase words with `_`"
+    },
+    {
+     "id": "S2.R2",
+     "text": "The action is a transformation action named to_snake_case.",
+     "basis": "statement: `toSnakeCase` returns a transformation action of type `to_snake_case`"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "toKebabCase",
+   "units": [
+    "U004",
+    "U005"
+   ],
+   "depends_on": [
+    "S1"
+   ],
+   "entry": "library/src/actions/toKebabCase/toKebabCase.ts::toKebabCase",
+   "requirements": [
+    {
+     "id": "S3.R1",
+     "text": "toKebabCase joins lowercase words with hyphens.",
+     "basis": "statement: `toKebabCase` joins the lowercase words with `-`"
+    },
+    {
+     "id": "S3.R2",
+     "text": "The action is a transformation action named to_kebab_case.",
+     "basis": "statement: `toKebabCase` returns a transformation action of type `to_kebab_case`"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "toPascalCase",
+   "units": [
+    "U006",
+    "U007"
+   ],
+   "depends_on": [
+    "S1"
+   ],
+   "entry": "library/src/actions/toPascalCase/toPascalCase.ts::toPascalCase",
+   "requirements": [
+    {
+     "id": "S4.R1",
+     "text": "toPascalCase capitalizes every word and joins them directly.",
+     "basis": "statement: `toPascalCase` capitalizes every word and joins them without a separator"
+    },
+    {
+     "id": "S4.R2",
+     "text": "The action is a transformation action named to_pascal_case.",
+     "basis": "statement: `toPascalCase` returns a transformation action of type `to_pascal_case`"
+    }
+   ]
+  }
+ ],
+ "e2e": [
+  {
+   "id": "E2E.R1",
+   "text": "All four actions agree on the words of the same input.",
+   "basis": "domain: one word splitter serves all actions"
+  },
+  {
+   "id": "E2E.R2",
+   "text": "Actions compose inside a pipe.",
+   "basis": "domain: transformation actions compose in pipes"
+  }
+ ],
+ "keep": [
+  {
+   "id": "KEEP.R1",
+   "text": "Existing transformation actions keep working in a pipe.",
+   "basis": "statement: Existing actions must keep working"
+  }
+ ],
+ "free_choices": [],
+ "remainder": [
+  {
+   "units": [
+    "U001"
+   ],
+   "reason": "root export hunk, kept out so each step stays testable on its own"
+  }
+ ]
+}
