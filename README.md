@@ -1,37 +1,121 @@
+<div align="center">
+
 # SWE-Need
 
-Official pipeline and prompt specifications for **Beyond Blueprint Implementation: Benchmarking Coding Agents with Need-Level Task Statements and Tests**.
+### Beyond Blueprint Implementation: Benchmarking Coding Agents with Need-Level Task Statements and Tests
 
-- **Pipeline & Prompts**: [github.com/FudanSELab/swe-need](https://github.com/FudanSELab/swe-need)
-- **Benchmark Dataset (SWE-Need-Bench, 101 tasks)**: [huggingface.co/datasets/swe-need/swe-need-bench](https://huggingface.co/datasets/swe-need/swe-need-bench)
+**Xiyue Shang, Chen Xu, Junhao Zeng, Mingxin Jiang, Kai Yu, Yijian Wu, Chong Wang, Xin Peng**  
+*CodeWisdom · College of Computer Science and Artificial Intelligence, Fudan University*
 
-**SWE-Need** is an automated pipeline for turning merged pull requests into repository-level coding tasks across **Python, TypeScript, JavaScript, Go, and Rust**. Its task statements disclose only requirements that cannot be derived from the base repository or common knowledge, its hidden test suites verify every behaviour through existing repository entry points wherever reachable, and its task fairness and test strength are calibrated through automated verification gates, independent review, and two-way solver audits.
+[![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SWE--Need--Bench-FFD21E?style=flat-square)](https://huggingface.co/datasets/swe-need/swe-need-bench)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0E419C?style=flat-square)](LICENSE)
+[![Languages](https://img.shields.io/badge/Languages-Python%20%7C%20TS%20%7C%20JS%20%7C%20Go%20%7C%20Rust-00B298?style=flat-square)](#-benchmark-summary--key-results)
+
+**English** | [**简体中文**](README_zh.md)
+
+</div>
+
+---
+
+**SWE-Need** is an automated pipeline that turns merged pull requests into repository-level coding tasks with **need-level task statements and hidden tests** across **Python, TypeScript, JavaScript, Go, and Rust**.
+
+- **Entry-Point Anchored Verification**: Hidden tests exercise every required behaviour through entry points already present in the base repository (public APIs, CLIs) wherever reachable, leaving newly added functions beneath them as free design choices.
+- **Need-Level Statements**: Task statements are drafted in an isolated workspace blind to the reference patch and hidden tests, keeping only behaviours that cannot be derived from the base repository or common knowledge (**68.8%** of tested feature behaviours remain unstated, derivable obligations; only **10.6%** of new public interfaces are named).
+- **Automated Gates & Two-Way Calibration**: Static AST isolation, DAG prefix builds, sub-task ablation, mutation testing (**76.5%** pooled kill rate), independent review, shortcut resistance checks, and two-way solver calibration ensure tests stay both fair and strong—validated by a three-engineer independent human audit (**96.0%** derivable and fair, **0%** unfair).
+
+<div align="center">
+  <img src="assets/hero.png" alt="SWE-Need vs Patch-Coupled Benchmarks on TomWright/dasel #289" width="96%"/>
+</div>
+
+---
+
+## Key Highlights
+
+- **Pipeline & Prompts (this repository)**: Complete multi-language mining, static SCIP/call-graph analysis, offline Docker environment builders, isolated two-session authoring, mechanical verification gates, two-way calibration state machine, and **all 11 full prompt specifications** (`prompts/`).
+- **Benchmark Dataset ([`swe-need/swe-need-bench`](https://huggingface.co/datasets/swe-need/swe-need-bench))**: **101 tasks** across **54 open-source repositories** in five languages, containing **2,870** mutation-checked hidden tests, verified reference patches, and structured requirement derivation metadata (`CHAIN.json`).
+
+---
+
+## Benchmark Summary & Key Results
+
+### SWE-Need-Bench Composition (101 Tasks, 54 Repositories)
+
+| Language | Repos | Tasks | Mean Sub-tasks | Mean Behaviours | Pooled Exposure | Mean Ref. Lines | Mutation Kill Rate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Python | 14 | 27 | 4.7 | 21.3 | 30.6% | 441.4 | 76.4% |
+| TypeScript | 16 | 24 | 5.0 | 21.9 | 28.3% | 593.3 | 77.0% |
+| JavaScript | 7 | 11 | 5.3 | 22.3 | 38.8% | 521.1 | 85.3% |
+| Go | 11 | 29 | 4.8 | 23.5 | 34.0% | 432.9 | 72.2% |
+| Rust | 6 | 10 | 4.7 | 18.8 | 20.7% | 400.3 | 74.8% |
+| **Overall** | **54** | **101** | **4.9** | **21.9** | **31.2%** | **479.7** | **76.5%** |
+
+### Agent Evaluation (`pass@1` on 101 Tasks)
+
+| Model | Harness | Overall | Python | TS | JS | Go | Rust | Mean Tokens (In/Out) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **GPT-6.3-astra** | Codex | **54.5%** | **59.3%** | **41.7%** | 18.2% | **65.5%** | **80.0%** | 3.3M / 16k |
+| **GPT-6.2-sol** | Codex | 52.5% | 55.6% | 33.3% | 36.4% | **65.5%** | 70.0% | 3.0M / 25k |
+| **Claude-Opus-5.5** | Claude Code | 44.6% | 51.9% | 29.2% | 36.4% | 55.2% | 40.0% | 2.1M / 33k |
+| **Gemini-4-Neon** | Antigravity CLI | 42.6% | 29.6% | 33.3% | **63.6%** | 51.7% | 50.0% | 10.6M / 163k |
+| **Qwen4-Max** | Claude Code | 18.8% | 22.2% | 4.2% | 18.2% | 27.6% | 20.0% | 7.6M / 68k |
+| **DeepSeek-V4.1-Flash-1017**<sup>†</sup> | Claude Code | 15.8% | 18.5% | 4.2% | 27.3% | 17.2% | 20.0% | 8.7M / 65k |
+
+<sup>†</sup> Also serves as the fixed calibration solver during benchmark construction. Excluding it strengthens the RQ2 unstated-vs-stated miss asymmetry across the other five agents (`20.4%` vs `15.7%`; `75.6%` of missed behaviours vs `70.5%` base rate).
+
+- **Complementarity & Headroom**: Jointly, the six agents resolve **79/101 tasks (78.2%)**, leaving **22 tasks** unsolved by all six. Failing runs still pass **79.5%–87.9%** of hidden tests on average (**77.0%** pass ≥ 80% of hidden tests).
+- **Unstated Obligations Drive Failures**: Across 374 graded failing runs, agents miss unstated obligations more often than stated ones (**19.8%** vs **15.7%**, accounting for **75.3%** of missed feature behaviours against a **70.7%** base rate), and **52.1%** of failing runs satisfy every explicitly stated requirement while failing solely on unstated obligations.
+- **Controlled Disclosure Ablation (30-Task Stratified Subset)**: Appending unstated obligations to the statements under identical `(R, E, H)` lifts **GPT-6.2-sol** by **+23.3 pp** (`50.0% → 73.3%`, McNemar *p* = 0.016) and **Claude-Opus-5.5** by **+36.7 pp** (`36.7% → 73.3%`, *p* = 0.003), resolving **26/30 (86.7%)** jointly.
+- **Human Audit Validation (3 Independent Software Engineers)**: Majority vote confirms **96/100 (96.0%)** sampled unstated obligations as derivable and fair (**0%** unfair, Gwet's AC₁ = 0.952) and **26/30 (86.7%)** blinded `unstated-only` failing runs as legitimate agent misses (**0%** majority unfair, AC₁ = 0.793).
+
+<div align="center">
+  <img src="assets/outcome_failure_modes.png" alt="Task outcomes and failure-mode composition across six agents" width="84%"/>
+</div>
+
+### Cross-Benchmark Interface Disclosure (Static AST Comparison)
+
+| Benchmark | Construction | Tasks | New-Symbol Tasks | Interface Naming Rate ↓ | Existing-Entry-Only ↑ |
+|---|---|---:|---:|---:|---:|
+| FEA-Bench Lite | Automated PR | 197 | 56.3% | 100.0% | 52.8% |
+| FeatureBench L1 | Code carving | 166 | 35.5%<sup>‡</sup> | 21.3%<sup>‡</sup> | 86.7%<sup>‡</sup> |
+| FeatBench v1.0 | Filtered PR | 156 | 0.6% | 100.0% (1/1) | 98.7% |
+| DeepSWE | Hand-authored | 113 | 82.3% | 42.6% | 49.6% |
+| **SWE-Need-Bench (ours)** | **SWE-Need** | **101** | **81.2%** | **10.6%** | **78.2%** |
+
+<sup>‡</sup> All 166 FeatureBench L1 statements embed explicit path-and-signature blocks; retrospective carving leaves 92.2% of carved symbols mentioned in unmasked files of the base repository.
+
+<div align="center">
+  <img src="assets/cross_benchmark.png" alt="Cross-benchmark interface disclosure comparison" width="76%"/>
+</div>
 
 ---
 
 ## Core Prompt Specifications (`prompts/`)
 
-The methodological core of **SWE-Need** lives in `prompts/`, which encodes the derivability classification (`statement` / `repo` / `domain`), isolated statement writing, shortcut resistance, and two-way calibration rules:
+The methodological core of **SWE-Need** lives in `prompts/`, encoding the derivability classification (`statement` / `repo` / `domain`), isolated statement drafting, shortcut resistance, and two-way calibration contracts:
 
 | Prompt File | Stage | Role |
 |---|---|---|
-| `prompts/author.md` | Authoring (Session 1) | Constructs the sub-task DAG (`CHAIN.json`), classifies each behaviour's derivation basis, and writes entry-point-anchored hidden tests |
-| `prompts/statement.md` | Statement Writing (Session 2) | Drafts `problem.md` in an isolated workspace with no access to hidden tests or the reference patch |
-| `prompts/statement_style.md` | Statement Writing | Style and non-leakage rules for natural, requirement-only problem statements |
-| `prompts/derivability.md` | Shared Rubric | Formal criteria separating `statement:`, `repo:`, and `domain:` obligations |
-| `prompts/checks.md` | Verification | Reference guide to mechanical host gates (DAG shape, prefix builds, ablation, mutation, static fairness) |
-| `prompts/lang_notes.md` | Language Specifics | Per-language build, test, and entry-point rules for Python, TypeScript, JavaScript, Go, and Rust |
-| `prompts/review.md` | Independent Review | Audits test derivability, prunes derivable clauses, flags uncovered behaviours, and constructs adversarial shortcut patches |
-| `prompts/REVIEWER_BRIEF.md` | Independent Review | Concise reviewer contract and JSON verdict schema |
-| `prompts/fairness.md` | Two-Way Calibration | Audits calibration solver failures to separate legitimate misses from unfair or over-specified assertions |
-| `prompts/falsepass.md` | Two-Way Calibration | Screens passing solver patches differentially against the reference to catch weak tests |
-| `prompts/newtests_review.md` | Two-Way Calibration | Audits newly added strengthening tests to verify they stay fair under the locked statement |
+| [`prompts/author.md`](prompts/author.md) | Authoring (Session 1) | Constructs the sub-task DAG (`CHAIN.json`), classifies each behaviour's derivation basis, and writes entry-point-anchored hidden tests |
+| [`prompts/statement.md`](prompts/statement.md) | Statement Writing (Session 2) | Drafts `problem.md` in an isolated workspace with no access to hidden tests or the reference patch |
+| [`prompts/statement_style.md`](prompts/statement_style.md) | Statement Writing | Style and non-leakage rules for natural, requirement-only problem statements |
+| [`prompts/derivability.md`](prompts/derivability.md) | Shared Rubric | Five-rule operational rubric separating `statement:`, `repo:`, and `domain:` obligations |
+| [`prompts/checks.md`](prompts/checks.md) | Verification | Reference guide to mechanical host gates (DAG shape, prefix builds, ablation, mutation, static fairness) |
+| [`prompts/lang_notes.md`](prompts/lang_notes.md) | Language Specifics | Per-language build, test, and entry-point rules for Python, TypeScript, JavaScript, Go, and Rust |
+| [`prompts/review.md`](prompts/review.md) | Independent Review | Audits test derivability, prunes derivable clauses, flags uncovered behaviours, and constructs adversarial shortcut patches |
+| [`prompts/REVIEWER_BRIEF.md`](prompts/REVIEWER_BRIEF.md) | Independent Review | Concise reviewer contract and JSON verdict schema |
+| [`prompts/fairness.md`](prompts/fairness.md) | Two-Way Calibration | Audits calibration solver failures to separate legitimate misses from unfair or over-specified assertions |
+| [`prompts/falsepass.md`](prompts/falsepass.md) | Two-Way Calibration | Screens passing solver patches differentially against the reference to catch weak tests |
+| [`prompts/newtests_review.md`](prompts/newtests_review.md) | Two-Way Calibration | Audits newly added strengthening tests to verify they stay fair under the locked statement |
 
 ---
 
 ## Architecture Overview
 
-Following the three-stage SWE-Need pipeline:
+<div align="center">
+  <img src="assets/overview.png" alt="Overview of the SWE-Need three-stage pipeline" width="96%"/>
+</div>
+
+Following the three-stage **SWE-Need** pipeline (see [`docs/PIPELINE.md`](docs/PIPELINE.md) for full details):
 
 1. **Candidate Mining, Environment & Static Analysis (`mining/`, `env/`, `static/`)**
    - Mines merged feature PRs, builds offline Docker test environments (with per-repo profiles or automatic inference in `env/autoprofile.py`), partitions production diffs into symbol-linked code units, runs SCIP indexers (`scip-python`, `scip-typescript`, `scip-go`, `rust-analyzer`), builds def-use and call-graph reachability chains, and ranks multi-step PRs.
@@ -55,7 +139,7 @@ Following the three-stage SWE-Need pipeline:
 | `env/` | Offline Docker image builder, per-language adapters, and auto-profiler (`env.py`, `profiles.py`, `autoprofile.py`, `adapters.py`, `auto_validate.py`, `runner_layer.py`, `docker/`) |
 | `bin/` | Task prep (`prep.py`), verification gates (`materialize.py`, `check.py`, `gates.py`, `hollow.py`, `stmtlock.py`, `tpvocab.py`), pipeline state machine & runner (`pipeline.py`, `next_step.py`, `pgrun.sh`), sandbox & black-box kit (`isolate.sh`, `kitd.py`, `kitc.py`, `build_authorkit.sh`), review/calibration workspace builders (`review_ws.py`, `falsepass_ws.py`, `shortcut_gate.py`), and sample fixtures (`bin/fixtures/`) |
 | `solve/` | Network-isolated solver container + allow-list HTTPS CONNECT proxy and offline grader (`solve.py`, `solve_inputs.py`, `proxy.py`, `inner.sh`, `run.sh`, `solve_watchdog.sh`) |
-| `prompts/` | Author, statement-writer, and reviewer prompt specifications (`author.md`, `statement.md`, `derivability.md`, `review.md`, `fairness.md`, `falsepass.md`, `newtests_review.md`, `checks.md`, `statement_style.md`, `lang_notes.md`, `REVIEWER_BRIEF.md`) |
+| `prompts/` | All 11 author, statement-writer, and reviewer prompt specifications |
 | `docs/` | Detailed pipeline specification (`docs/PIPELINE.md`) |
 | `scripts/` | Environment & dependency check script (`scripts/setup_check.sh`) |
 
@@ -154,6 +238,20 @@ Grade any candidate diff offline against the task's hidden tests:
 
 ---
 
+## Citation
+
+If you find **SWE-Need** or **SWE-Need-Bench** useful in your research, please cite:
+
+```bibtex
+@misc{shang2026sweneed,
+  title={Beyond Blueprint Implementation: Benchmarking Coding Agents with Need-Level Task Statements and Tests},
+  author={Shang, Xiyue and Xu, Chen and Zeng, Junhao and Jiang, Mingxin and Yu, Kai and Wu, Yijian and Wang, Chong and Peng, Xin},
+  year={2026},
+  howpublished={CodeWisdom, Fudan University},
+  url={https://github.com/FudanSELab/swe-need}
+}
+```
+
 ## License
 
-Code and prompt specifications in this repository are released under the [MIT License](LICENSE).
+Code and prompt specifications in this repository are released under the [MIT License](LICENSE). The companion benchmark dataset ([`swe-need/swe-need-bench`](https://huggingface.co/datasets/swe-need/swe-need-bench)) is released under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/).
