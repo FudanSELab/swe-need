@@ -8,6 +8,7 @@
 *CodeWisdom · College of Computer Science and Artificial Intelligence, Fudan University*
 
 [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SWE--Need--Bench-FFD21E?style=flat-square)](https://huggingface.co/datasets/swe-need/swe-need-bench)
+[![Docker Images (GHCR)](https://img.shields.io/badge/GHCR-101%20Task%20Images-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/orgs/FudanSELab/packages/container/package/swe-need-bench)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0E419C?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/Languages-Python%20%7C%20TS%20%7C%20JS%20%7C%20Go%20%7C%20Rust-00B298?style=flat-square)](#-benchmark-summary--key-results)
 
@@ -33,6 +34,7 @@
 
 - **Pipeline & Prompts (this repository)**: Complete multi-language mining, static SCIP/call-graph analysis, offline Docker environment builders, isolated two-session authoring, mechanical verification gates, two-way calibration state machine, and **all 11 full prompt specifications** (`prompts/`).
 - **Benchmark Dataset ([`swe-need/swe-need-bench`](https://huggingface.co/datasets/swe-need/swe-need-bench))**: **101 tasks** across **54 open-source repositories** in five languages, containing **2,870** mutation-checked hidden tests, verified reference patches, and structured requirement derivation metadata (`CHAIN.json`).
+- **Pre-Built Docker Images ([`ghcr.io/fudanselab/swe-need-bench`](https://github.com/orgs/FudanSELab/packages/container/package/swe-need-bench))**: All **101** offline evaluation environments published on GHCR and tagged by `instance_id` (e.g., `docker pull ghcr.io/fudanselab/swe-need-bench:dasel289w`), referenced directly in each dataset row's `docker_image` column.
 
 ---
 

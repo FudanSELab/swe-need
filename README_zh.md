@@ -8,6 +8,7 @@
 *复旦大学计算机科学与人工智能学院 · CodeWisdom 团队*
 
 [![Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-SWE--Need--Bench-FFD21E?style=flat-square)](https://huggingface.co/datasets/swe-need/swe-need-bench)
+[![Docker Images (GHCR)](https://img.shields.io/badge/GHCR-101%20%E4%B8%AA%E4%BB%BB%E5%8A%A1%E9%95%9C%E5%83%8F-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/orgs/FudanSELab/packages/container/package/swe-need-bench)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0E419C?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/Languages-Python%20%7C%20TS%20%7C%20JS%20%7C%20Go%20%7C%20Rust-00B298?style=flat-square)](#核心数据与评测结果)
 
@@ -33,6 +34,7 @@
 
 - **构建流水线与全部提示词（本仓库）**：完整的多语言 PR 挖掘、静态 SCIP/调用图分析、离线 Docker 环境构建、双会话隔离写题、自动化验证门禁、双向校准状态机，以及全部 **11 份完整提示词规范**（`prompts/`）。
 - **评测基准数据集（[`swe-need/swe-need-bench`](https://huggingface.co/datasets/swe-need/swe-need-bench)）**：来自 **54 个开源仓库**、覆盖五种语言的 **101 道任务**，包含 **2,870 条**经变异测试检验的隐藏测试、验证过的参考补丁及结构化需求推导元数据（`CHAIN.json`）。
+- **预构建离线 Docker 镜像（[`ghcr.io/fudanselab/swe-need-bench`](https://github.com/orgs/FudanSELab/packages/container/package/swe-need-bench)）**：全部 **101 个离线任务评测环境**已推送至 GHCR，按 `instance_id` 一一对应（例如 `docker pull ghcr.io/fudanselab/swe-need-bench:dasel289w`），并在数据集每行的 `docker_image` 列中直接标注。
 
 ---
 
