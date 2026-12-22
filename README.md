@@ -59,18 +59,19 @@
 | **GPT-6.2-sol** | Codex | 52.5% | 55.6% | 33.3% | 36.4% | **65.5%** | 70.0% | 3.0M / 25k |
 | **Claude-Opus-5.5** | Claude Code | 44.6% | 51.9% | 29.2% | 36.4% | 55.2% | 40.0% | 2.1M / 33k |
 | **Gemini-4-Neon** | Antigravity CLI | 42.6% | 29.6% | 33.3% | **63.6%** | 51.7% | 50.0% | 10.6M / 163k |
+| **Claude-Sonnet-5.5** | Claude Code | 38.6% | 51.9% | 12.5% | 45.5% | 41.4% | 50.0% | — |
 | **Qwen4-Max** | Claude Code | 18.8% | 22.2% | 4.2% | 18.2% | 27.6% | 20.0% | 7.6M / 68k |
 | **DeepSeek-V4.1-Flash-1017**<sup>†</sup> | Claude Code | 15.8% | 18.5% | 4.2% | 27.3% | 17.2% | 20.0% | 8.7M / 65k |
 
-<sup>†</sup> Also serves as the fixed calibration solver during benchmark construction. Excluding it strengthens the RQ2 unstated-vs-stated miss asymmetry across the other five agents (`20.4%` vs `15.7%`; `75.6%` of missed behaviours vs `70.5%` base rate).
+<sup>†</sup> Also serves as the fixed calibration solver during benchmark construction. Excluding it strengthens the RQ2 unstated-vs-stated miss asymmetry across the other six agents (`20.4%` vs `15.5%`; `76.0%` of missed behaviours vs `70.7%` base rate).
 
-- **Complementarity & Headroom**: Jointly, the six agents resolve **79/101 tasks (78.2%)**, leaving **22 tasks** unsolved by all six. Failing runs still pass **79.5%–87.9%** of hidden tests on average (**77.0%** pass ≥ 80% of hidden tests).
-- **Unstated Obligations Drive Failures**: Across 374 graded failing runs, agents miss unstated obligations more often than stated ones (**19.8%** vs **15.7%**, accounting for **75.3%** of missed feature behaviours against a **70.7%** base rate), and **52.1%** of failing runs satisfy every explicitly stated requirement while failing solely on unstated obligations.
+- **Complementarity & Headroom**: Jointly, the seven agents resolve **80/101 tasks (79.2%)**, leaving **21 tasks** unsolved by all seven. Failing runs still pass **79.5%–87.9%** of hidden tests on average (**77.1%** pass ≥ 80% of hidden tests).
+- **Unstated Obligations Drive Failures**: Across 436 graded failing runs, agents miss unstated obligations more often than stated ones (**19.9%** vs **15.6%**, accounting for **75.7%** of missed feature behaviours against a **70.9%** base rate), and **53.4%** of failing runs satisfy every explicitly stated requirement while failing solely on unstated obligations.
 - **Controlled Disclosure Ablation (30-Task Stratified Subset)**: Appending unstated obligations to the statements under identical `(R, E, H)` lifts **GPT-6.2-sol** by **+23.3 pp** (`50.0% → 73.3%`, McNemar *p* = 0.016) and **Claude-Opus-5.5** by **+36.7 pp** (`36.7% → 73.3%`, *p* = 0.003), resolving **26/30 (86.7%)** jointly.
 - **Human Audit Validation (3 Independent Software Engineers)**: Majority vote confirms **96/100 (96.0%)** sampled unstated obligations as derivable and fair (**0%** unfair, Gwet's AC₁ = 0.952) and **26/30 (86.7%)** blinded `unstated-only` failing runs as legitimate agent misses (**0%** majority unfair, AC₁ = 0.793).
 
 <div align="center">
-  <img src="assets/outcome_failure_modes.png" alt="Task outcomes and failure-mode composition across six agents" width="84%"/>
+  <img src="assets/outcome_failure_modes.png" alt="Task outcomes and failure-mode composition across seven agents" width="84%"/>
 </div>
 
 ### Cross-Benchmark Interface Disclosure (Static AST Comparison)
