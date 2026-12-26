@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """polyglot static stage for one PR: units -> SCIP index -> depgraph -> entries -> STATIC.json / UNITS.md
-usage: analyze_pr.py <repo> <number> [--keep]   (reads the candidate from cands_2023plus.json next to this file)"""
+usage: analyze_pr.py <repo> <number> [--keep]
+Reads cands_2023plus.json and/or cands_pool.json next to this file, in that order."""
 import json, os, re, shutil, subprocess, sys, time, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tsdefs, units as U, indexers, refkind
@@ -56,9 +57,25 @@ def log(msg):
     print('[%s] %s' % (time.strftime('%H:%M:%S'), msg), flush=True)
 
 
+def load_candidates(directory):
+    pools = []
+    for name in ('cands_2023plus.json', 'cands_pool.json'):
+        try:
+            with open(os.path.join(directory, name), encoding='utf-8') as f:
+                pool = json.load(f)
+        except FileNotFoundError:
+            continue
+        if not isinstance(pool, list):
+            raise TypeError(f'Expected a list in {name}')
+        pools.append(pool)
+    if not pools:
+        raise FileNotFoundError(f'Expected cands_pool.json or cands_2023plus.json in {directory}')
+    return [row for pool in pools for row in pool]
+
+
 def main():
     repo, number = sys.argv[1], int(sys.argv[2])
-    cands = json.load(open(os.path.join(HERE, 'cands_2023plus.json'))) + (json.load(open(os.path.join(HERE, 'cands_pool.json'))) if os.path.exists(os.path.join(HERE, 'cands_pool.json')) else [])
+    cands = load_candidates(HERE)
     c = next(x for x in cands if x['repo'] == repo and x['number'] == number)
     key = '%s__%d' % (repo.replace('/', '_'), number)
     out = os.path.join(HERE, 'out', key); os.makedirs(out, exist_ok=True)
