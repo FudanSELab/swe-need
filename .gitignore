@@ -1,0 +1,40 @@
+# Runtime & workspace directories
+tasks/
+solves/
+tmp/
+archive/
+authorkit/
+authorkit_client/
+drive/
+.ccconf/
+.credentials/
+.env
+images/
+
+# Environment caches & generated profiles
+env/cache/
+env/runs/
+env/assets/
+env/profiles_auto/
+env/results*/
+
+# Static analysis caches & outputs
+static/out/
+static/repos/
+static/work/
+static/cargo_target/
+static/cands*.json
+static/pr_meta.json
+static/ranking*
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Logs & temporary files
+*.log
+*.tgz
+*.part
